@@ -1,2 +1,97 @@
 <!doctype html>
-<title>INVITEZZ Voice</title>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a2b">
+  <title>INVITEZZ Voice</title>
+  <link rel="stylesheet" href="/style.css?v=2">
+  <script type="module" src="/app.js?v=2"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="INVITEZZ Voice home"><span class="brand-mark" aria-hidden="true">↗</span> INVITEZZ <span class="brand-voice">Voice</span></a>
+    <nav aria-label="Workspace"><a href="#guest-list">Guests</a><a href="#call-panel">Call studio</a><a href="#organizer-panel">Voice summary</a></nav>
+    <span class="mode"><i></i> Simulation workspace</span>
+  </header>
+  <main class="shell">
+    <section class="heading" aria-labelledby="event-title">
+      <div class="heading-copy"><div class="event-select"><label for="event-picker">Event</label><select id="event-picker" aria-label="Select an event"></select></div><h1 id="event-title">INVITEZZ Voice</h1><p id="event-meta" class="event-meta"></p></div>
+      <div class="actions"><button id="edit-event" class="secondary">Edit event</button><button id="new-event" class="primary">+ New event</button></div>
+    </section>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <section id="stats" class="stats" aria-label="RSVP totals"></section>
+    <section class="work-grid">
+      <article class="panel guests" id="guest-list">
+        <div class="panel-head">
+          <div><h2>Guest list</h2><p id="guest-meta"></p></div>
+          <div class="actions"><button id="import-guests" class="secondary">Import CSV</button><button id="add-guest" class="secondary">+ Add guest</button></div>
+        </div>
+        <div class="guest-tools">
+          <label class="search-field"><span aria-hidden="true">⌕</span><input id="guest-search" type="search" aria-label="Search guests" placeholder="Search by guest name or language"></label>
+          <label class="sr-only" for="guest-filter">Filter guests by RSVP</label><select id="guest-filter"><option value="">All statuses</option><option>Pending</option><option>Confirmed</option><option>Declined</option><option>Callback</option></select>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th>Guest</th><th>RSVP</th><th>Attendees</th><th><span class="sr-only">Choose guest</span></th></tr></thead><tbody id="guest-rows"></tbody></table>
+        </div>
+        <div class="panel-foot"><button id="queue-guests" class="secondary"></button></div>
+      </article>
+      <article class="panel call" id="call-panel">
+        <div class="panel-head call-head">
+          <div><h2>Call studio</h2><p>Simulate an invitation and capture the RSVP.</p></div>
+          <span id="call-stage" class="call-status" role="status"></span>
+        </div>
+        <div class="call-fields">
+          <label>Guest<select id="call-guest" aria-label="Choose guest for call"></select></label>
+          <label>Language<select id="language" aria-label="Call language"></select></label>
+        </div>
+        <div class="call-controls"><button id="start-call" class="primary">Start simulated call</button><button id="pause-call" class="secondary">Pause</button><button id="noise" class="secondary">Simulate noise</button><button id="end-call" class="plain">End</button></div>
+        <div id="transcript" class="transcript" aria-label="Call transcript" role="log"></div>
+        <div id="preview" class="preview" hidden></div>
+        <details id="history" class="history" hidden><summary>Previous calls</summary><div id="history-rows"></div></details>
+        <div class="composer">
+          <form id="reply-form"><button id="guest-mic" type="button" class="mic" aria-label="Speak as guest">Mic</button><input id="guest-reply" aria-label="Guest reply" placeholder="Speak or type a guest reply" maxlength="700" required><button id="send-reply" class="primary">Reply</button></form>
+          <div id="speech-status" role="status" class="speech-status"></div>
+          <div id="examples" class="example-list" aria-label="Suggested replies"></div>
+        </div>
+      </article>
+    </section>
+    <section class="panel organizer" id="organizer-panel">
+      <div><h2>Talk to INVITEZZ</h2><p>Ask for the RSVP count or start a new event.</p></div>
+      <form id="organizer-form"><button type="button" id="organizer-mic" class="mic" aria-label="Speak to INVITEZZ">Mic</button><input id="organizer-command" aria-label="Organizer command" placeholder="How many people confirmed?" required><button class="primary">Ask</button></form>
+      <p id="organizer-answer" role="status" aria-live="polite"></p>
+    </section>
+  </main>
+  <dialog id="event-dialog">
+    <form id="event-form" class="dialog-body">
+      <h2 id="event-dialog-title">New event</h2>
+      <label>Event name<input name="title" maxlength="180" required></label>
+      <div class="form-grid"><label>Date<input name="date" type="date" required></label><label>Time<input name="time" type="time" required></label></div>
+      <label>Venue<input name="venue" maxlength="180" required></label>
+      <label>Organizer or family name<input name="host" maxlength="180" required></label>
+      <label>Map URL (optional)<input name="mapUrl" maxlength="600" type="url"></label>
+      <div class="dialog-actions"><button type="button" class="secondary" data-close>Cancel</button><button class="primary">Save event</button></div>
+      <p class="form-error" role="alert"></p>
+    </form>
+  </dialog>
+  <dialog id="guest-dialog">
+    <form id="guest-form" class="dialog-body">
+      <h2>Add a guest</h2>
+      <label>Name<input name="name" required maxlength="150"></label>
+      <label>Phone number (optional)<input name="phone" type="tel" maxlength="25"></label>
+      <label>Preferred language<select name="language"></select></label>
+      <div class="dialog-actions"><button type="button" class="secondary" data-close>Cancel</button><button class="primary">Add guest</button></div>
+      <p class="form-error" role="alert"></p>
+    </form>
+  </dialog>
+  <dialog id="csv-dialog">
+    <form id="csv-form" class="dialog-body">
+      <h2>Import guest list</h2>
+      <p>Use the columns <code>name,phone,language</code>. Choose up to 200 guests per import and use fictional contacts for the demo.</p>
+      <label>CSV file<input name="file" type="file" accept=".csv,text/csv" required></label>
+      <div class="dialog-actions"><button type="button" class="secondary" data-close>Cancel</button><button class="primary">Import guests</button></div>
+      <p class="form-error" role="alert"></p>
+    </form>
+  </dialog>
+</body>
+</html>

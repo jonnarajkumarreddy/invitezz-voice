@@ -3,20 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101a2b">
-  <title>INVITEZZ Voice</title>
-  <link rel="stylesheet" href="/style.css?v=2">
-  <script type="module" src="/app.js?v=2"></script>
+  <meta name="theme-color" content="#171719">
+  <title>INVITEZZ</title>
+  <link rel="stylesheet" href="/style.css?v=3">
+  <script type="module" src="/app.js?v=3"></script>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="/" aria-label="INVITEZZ Voice home"><span class="brand-mark" aria-hidden="true">↗</span> INVITEZZ <span class="brand-voice">Voice</span></a>
-    <nav aria-label="Workspace"><a href="#guest-list">Guests</a><a href="#call-panel">Call studio</a><a href="#organizer-panel">Voice summary</a></nav>
-    <span class="mode"><i></i> Simulation workspace</span>
+    <a class="brand" href="/" aria-label="INVITEZZ home"><span class="brand-mark" aria-hidden="true">↗</span> INVITEZZ</a>
+    <nav class="view-picker" aria-label="Event views"><button type="button" id="host-view-button" aria-pressed="true">Organizer</button><button type="button" id="guest-view-button" aria-pressed="false">Guest preview</button></nav>
   </header>
-  <main class="shell">
+  <main class="shell" id="host-view">
     <section class="heading" aria-labelledby="event-title">
-      <div class="heading-copy"><div class="event-select"><label for="event-picker">Event</label><select id="event-picker" aria-label="Select an event"></select></div><h1 id="event-title">INVITEZZ Voice</h1><p id="event-meta" class="event-meta"></p></div>
+      <div class="heading-copy"><div class="event-select"><label for="event-picker">Event</label><select id="event-picker" aria-label="Select an event"></select></div><h1 id="event-title">Your event</h1><p id="event-meta" class="event-meta"></p></div>
       <div class="actions"><button id="edit-event" class="secondary">Edit event</button><button id="new-event" class="primary">+ New event</button></div>
     </section>
     <div id="notice" role="status" aria-live="polite"></div>
@@ -38,7 +37,7 @@
       </article>
       <article class="panel call" id="call-panel">
         <div class="panel-head call-head">
-          <div><h2>Call studio</h2><p>Simulate an invitation and capture the RSVP.</p></div>
+          <div><h2>Voice invitations</h2><p>Simulate a call and save the guest’s RSVP.</p></div>
           <span id="call-stage" class="call-status" role="status"></span>
         </div>
         <div class="call-fields">
@@ -61,6 +60,36 @@
       <form id="organizer-form"><button type="button" id="organizer-mic" class="mic" aria-label="Speak to INVITEZZ">Mic</button><input id="organizer-command" aria-label="Organizer command" placeholder="How many people confirmed?" required><button class="primary">Ask</button></form>
       <p id="organizer-answer" role="status" aria-live="polite"></p>
     </section>
+  </main>
+  <main id="guest-view" class="guest-view" hidden>
+    <div class="guest-view-toolbar"><label for="preview-guest">Preview as guest</label><select id="preview-guest"></select></div>
+    <article class="invitation" aria-labelledby="invitation-title">
+      <header class="invitation-cover">
+        <p id="invitation-host"></p>
+        <h1 id="invitation-title"></h1>
+        <p id="invitation-greeting"></p>
+      </header>
+      <div class="invitation-content">
+        <dl class="invitation-details">
+          <div><dt>When</dt><dd id="invitation-date"></dd></div>
+          <div><dt>Where</dt><dd id="invitation-venue"></dd></div>
+        </dl>
+        <a id="invitation-map" class="map-link" target="_blank" rel="noopener noreferrer" hidden>Open venue map ↗</a>
+        <form id="invitation-response">
+          <div class="invitation-rsvp-head"><h2>Your RSVP</h2><span id="invitation-status"></span></div>
+          <fieldset id="rsvp-choices"><legend class="sr-only">Will you attend?</legend>
+            <label><input type="radio" name="answer" value="Confirmed" required><span>Going</span></label>
+            <label><input type="radio" name="answer" value="Pending"><span>Maybe</span></label>
+            <label><input type="radio" name="answer" value="Declined"><span>Can’t go</span></label>
+          </fieldset>
+          <label id="party-field" hidden>Attendees, including you<input type="number" name="attendees" value="1" min="1" max="99" step="1"></label>
+          <button id="save-invitation-answer" type="submit" class="primary">Save RSVP</button>
+          <p class="form-error" role="alert"></p>
+          <p id="invitation-feedback" role="status"></p>
+        </form>
+        <p id="invitation-empty" hidden>Add a guest in the organizer view to try the RSVP.</p>
+      </div>
+    </article>
   </main>
   <dialog id="event-dialog">
     <form id="event-form" class="dialog-body">

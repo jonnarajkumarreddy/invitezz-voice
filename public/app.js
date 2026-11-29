@@ -20,6 +20,7 @@ let eventId = '';
 let guestId = '';
 let pending = false;
 let recognition;
+let activeView = 'host';
 const currentEvent = () => state.events.find(item => item.id === eventId);
 const currentGuests = () => state.guests.filter(item => item.eventId === eventId);
 const currentGuest = () => currentGuests().find(item => item.id === guestId);
@@ -125,7 +126,7 @@ function renderGuests(guests) {
     name.append(initials, label);
     const first = element('td');
     first.append(name);
-    const notes = [guest.optOut ? 'Opted out' : guest.queued ? '' : 'Awaiting invitation', guest.callback && 'Callback: ' + guest.callback, guest.humanFollowUp && 'Human follow-up', guest.reminder && 'Reminder requested'].filter(Boolean);
+    const notes = [guest.rsvpSource === 'voice' ? 'Via voice' : guest.rsvpSource === 'invitation' ? 'Via invitation' : '', guest.optOut ? 'Opted out' : guest.queued ? '' : 'Awaiting invitation', guest.callback && 'Callback: ' + guest.callback, guest.humanFollowUp && 'Human follow-up', guest.reminder && 'Reminder requested'].filter(Boolean);
     if (notes.length) first.append(element('span', notes.join(' · '), 'guest-note'));
     const status = element('td');
     status.append(element('span', guest.status, 'pill ' + guest.status.toLowerCase()));
@@ -216,16 +217,89 @@ function renderCall() {
   }));
 }
 
+function localEventDate(event) {
+  const date = new Date(event.date + 'T' + event.time + ':00+05:30');
+  return new Intl.DateTimeFormat('en-IN', {
+    weekday: 'short', day: 'numeric', month: 'long', year: 'numeric',
+    hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata',
+  }).format(date) + ' IST';
+}
+
+const invitationForm = byId('invitation-response');
+const invitationFeedback = byId('invitation-feedback');
+
+function renderInvitation(event) {
+  const guests = currentGuests();
+  const guest = currentGuest();
+  options(byId('preview-guest'), guests.length ? guests.map(item => [item.id, item.name]) : [['', 'No guests yet']], guestId);
+  byId('preview-guest').disabled = !guests.length || pending;
+  byId('invitation-title').textContent = event.title;
+  byId('invitation-host').textContent = 'An invitation from ' + event.host;
+  byId('invitation-greeting').textContent = guest ? guest.name + ', you’re invited.' : 'You’re invited.';
+  byId('invitation-date').textContent = localEventDate(event);
+  byId('invitation-venue').textContent = event.venue;
+  const map = byId('invitation-map');
+  map.hidden = !event.mapUrl;
+  if (event.mapUrl) map.href = event.mapUrl;
+  else map.removeAttribute('href');
+
+  invitationForm.hidden = !guest;
+  byId('invitation-empty').hidden = !!guest;
+  if (!guest) return;
+  byId('invitation-status').textContent = guest.status === 'Confirmed' ? 'Going · ' + guest.attendees : guest.status === 'Declined' ? 'Can’t go' : '';
+  invitationForm.elements.answer.value = guest.status === 'Confirmed' || guest.status === 'Declined' ? guest.status : guest.rsvpSource === 'invitation' ? 'Pending' : '';
+  invitationForm.elements.attendees.value = guest.attendees || 1;
+  syncPartyField();
+}
+
+function syncPartyField() {
+  const going = invitationForm.elements.answer.value === 'Confirmed';
+  byId('party-field').hidden = !going;
+  invitationForm.elements.attendees.disabled = !going;
+}
+
+function changeView(view) {
+  if (activeView !== view) stopVoice();
+  activeView = view;
+  byId('host-view').hidden = view !== 'host';
+  byId('guest-view').hidden = view !== 'guest';
+  byId('host-view-button').setAttribute('aria-pressed', String(view === 'host'));
+  byId('guest-view-button').setAttribute('aria-pressed', String(view === 'guest'));
+  render();
+}
+
+byId('host-view-button').onclick = () => changeView('host');
+byId('guest-view-button').onclick = () => changeView('guest');
+byId('preview-guest').onchange = event => {
+  invitationFeedback.textContent = '';
+  invitationForm.querySelector('.form-error').textContent = '';
+  selectGuest(event.target.value);
+};
+invitationForm.onchange = () => { invitationFeedback.textContent = ''; syncPartyField(); };
+invitationForm.onsubmit = async event => {
+  event.preventDefault();
+  if (!currentGuest()) return;
+  invitationFeedback.textContent = '';
+  invitationForm.querySelector('.form-error').textContent = '';
+  const status = invitationForm.elements.answer.value;
+  const attendees = status === 'Confirmed' ? invitationForm.elements.attendees.valueAsNumber : 0;
+  const selected = { eventId, guestId };
+  const saved = await mutate('/api/rsvp', { ...selected, status, attendees }, null, invitationForm);
+  if (saved && eventId === selected.eventId && guestId === selected.guestId) {
+    invitationFeedback.textContent = 'RSVP saved. The organizer can see your response.';
+  }
+};
+
 function render() {
   const event = currentEvent();
   if (!event) return;
   options(byId('event-picker'), state.events.map(item => [item.id, item.title]), eventId);
   byId('event-title').textContent = event.title;
-  const date = new Intl.DateTimeFormat('en-IN', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(event.date + 'T00:00:00Z'));
-  byId('event-meta').textContent = date + ' · ' + event.time + ' IST · ' + event.venue;
+  byId('event-meta').textContent = localEventDate(event) + ' · ' + event.venue;
   renderStats(currentGuests());
   renderGuests(currentGuests());
   renderCall();
+  if (activeView === 'guest') renderInvitation(event);
 }
 
 function selectEvent(id) {
@@ -235,6 +309,7 @@ function selectEvent(id) {
   byId('guest-search').value = '';
   byId('guest-filter').value = '';
   byId('guest-reply').value = '';
+  invitationFeedback.textContent = '';
   byId('organizer-answer').textContent = '';
   speechStatus.textContent = '';
   render();

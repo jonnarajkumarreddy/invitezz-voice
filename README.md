@@ -1,4 +1,10 @@
-# INVITEZZ Voice
+# INVITEZZ
+
+INVITEZZ Voice is the Round 2 submission title. Voice invitations are built into the organizer’s event dashboard.
+
+## Organizer and guest views
+
+Open **Guest preview** to see the selected guest’s invitation and submit **Going**, **Maybe**, or **Can’t go**. Return to **Organizer** to see that same guest’s RSVP and the updated headcount. Voice and invitation replies update the same record. This preview runs in the organizer’s workspace with sample guests.
 
 Round 2 prototype for Scaler × Wispr Flow, under **Everyday access for all**. INVITEZZ Voice makes it easier for guests who prefer speaking to receive an invitation, ask about the venue and confirm attendance in their own language. Organizers see the headcount and follow-up requests in one place.
 

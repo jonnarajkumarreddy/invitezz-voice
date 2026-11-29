@@ -148,6 +148,7 @@ function say(call, key, ...args) {
 function update(guest, status, attendees = 0) {
   guest.status = status;
   guest.attendees = attendees;
+  guest.rsvpSource = 'voice';
   guest.updatedAt = new Date().toISOString();
 }
 

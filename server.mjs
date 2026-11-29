@@ -141,6 +141,17 @@ function mutate(state, path, body) {
     return { queued: guests.length };
   }
   const guest = state.guests.find(item => item.id === body.guestId && item.eventId === event.id);
+  if (path === '/api/rsvp') {
+    if (!guest) throw new Error('Select an invited guest.');
+    const status = body.status;
+    if (!['Confirmed', 'Pending', 'Declined'].includes(status)) throw new Error('Choose an RSVP response.');
+    const attendees = status === 'Confirmed' ? body.attendees : 0;
+    if (!Number.isInteger(attendees) || status === 'Confirmed' && (attendees < 1 || attendees > 99)) {
+      throw new Error('Enter 1 to 99 attendees, including yourself.');
+    }
+    Object.assign(guest, { status, attendees, rsvpSource: 'invitation', updatedAt: new Date().toISOString() });
+    return {};
+  }
   if (!guest || !guest.queued) throw new Error('Select a guest from the simulation queue.');
   const language = Object.hasOwn(languages, body.language) ? body.language : guest.language;
   const previous = guest.calls.at(-1);
@@ -156,7 +167,7 @@ function mutate(state, path, body) {
   return {};
 }
 
-const mutationPaths = new Set(['/api/events', '/api/guests', '/api/queue', '/api/calls/start', '/api/calls/reply']);
+const mutationPaths = new Set(['/api/events', '/api/guests', '/api/queue', '/api/rsvp', '/api/calls/start', '/api/calls/reply']);
 export async function handleRequest(req, res, store) {
   try {
     const url = new URL(req.url, 'http://localhost');

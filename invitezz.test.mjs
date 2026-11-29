@@ -110,7 +110,7 @@ test('HTTP handlers for the page, event edits, queue, summary and SQLite persist
     return path === '/' ? payload : JSON.parse(payload);
   }
   try {
-    assert.match(await get('/'), /INVITEZZ Voice/);
+    assert.match(await get('/'), /Guest preview/);
     const initial = await get('/api/state');
     assert.equal(initial.guests.length, 10);
     const seededId = initial.events[0].id;
@@ -124,6 +124,10 @@ test('HTTP handlers for the page, event edits, queue, summary and SQLite persist
     ] });
     const [firstGuest, secondGuest] = imported.guests.filter(guest => guest.eventId === eventId);
     const guestId = firstGuest.id;
+    const web = await get('/api/rsvp', { eventId, guestId, status: 'Confirmed', attendees: 2 });
+    assert.equal(web.guests.find(guest => guest.id === guestId).rsvpSource, 'invitation');
+    assert.equal((await get('/api/summary?event=' + eventId)).attendees, 2);
+    await get('/api/rsvp', { eventId, guestId, status: 'Pending' });
     const queued = await get('/api/queue', { eventId, guestId: secondGuest.id });
     assert.equal(queued.queued, 1);
     assert.equal(queued.guests.find(guest => guest.id === guestId).queued, false);
@@ -145,6 +149,7 @@ test('HTTP handlers for the page, event edits, queue, summary and SQLite persist
     const saved = await get('/api/state');
     assert.equal(saved.events.find(e => e.id === eventId).title, 'Venue Test');
     assert.equal(saved.guests.find(g => g.id === guestId).attendees, 5);
+    assert.equal(saved.guests.find(g => g.id === guestId).rsvpSource, 'voice');
     assert.equal((await get('/api/state', undefined, false)).events.length, 1);
   } finally {
     store.close();

@@ -49,14 +49,4 @@ For a voice event draft, say **“Create a wedding for December 15, 2026 at 7 PM
 - Calls, callbacks, reminders and WhatsApp delivery are simulated. The prototype records requests and shows a preview. Use fictional contact information in the demo.
 - Wispr Flow is an authoring tool for the competition. The prototype uses browser speech at runtime and starts without a Wispr account. To demonstrate the authoring workflow, use actual Wispr Flow dictation to prompt an iteration and capture it in your recording.
 
-## Suggested video recording
 
-Keep the video below three minutes and record the actual app.
-
-| Time | What to show | What to say |
-|---|---|---|
-| 0:00–0:20 | Wedding dashboard and guest list | “Families still call relatives one by one to invite them, answer questions and count who’s coming. INVITEZZ Voice lets a guest handle those steps in a conversation.” |
-| 0:20–1:10 | Lakshmi’s Telugu call, venue question and four-person confirmation | Speak Lakshmi’s lines from the walkthrough. Show that the dashboard only updates after she confirms. |
-| 1:10–1:45 | Correct four to five and show the organizer summary | “When Lakshmi corrects the count, the organizer sees the update immediately. Three guest records now represent ten attendees.” |
-| 1:45–2:15 | Noise recovery and WhatsApp preview | “An unclear reply gets a retry. Guests can switch language, type or ask for a human follow-up. This is a simulated call and message preview.” |
-| 2:15–2:35 | Compose startup or actual Wispr Flow authoring clip | “The judging build starts from Docker Compose without keys. We’ll pilot with Hyderabad event planners and measure attendance accuracy and time saved.” |
